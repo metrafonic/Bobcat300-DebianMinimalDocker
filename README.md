@@ -45,17 +45,8 @@ curl -fsSL https://get.docker.com -o install-docker.sh
 sh ./install-docker.sh
 systemctl enable --now docker
 ```
-5. Install chrony for better NTP time sync
-```bash
-apt -y install chrony
-```
 
-7. Check `chrony` ntp sync status: 
-```bash
-chronyc tracking
-```
-
-9. Consider adding ssh-keys and disabling password based auth by adding `PasswordAuthentication no` to `/etc/ssh/ssh_config` 
+5. Consider adding ssh-keys and disabling password based auth by adding `PasswordAuthentication no` to `/etc/ssh/ssh_config` 
 
 ### Install
 
