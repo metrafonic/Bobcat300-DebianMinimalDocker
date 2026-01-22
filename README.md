@@ -28,25 +28,20 @@ ansible-playbook -i hosts.ini bobcat.yml
 ### Preparations
 1. Install the debian image provided by https://github.com/sicXnull/Bobcat300-Debian
 
-2. Reduce SD wear
-```bash
-systemctl disable rsyslog
-echo "Storage=volatile" >> /etc/systemd/journald.conf
-```
 
-3. Ensure latest update: 
+2. Ensure latest update: 
 ```bash
 apt update && apt upgrade -y && reboot
 ```
 
-4. Install docker
+3. Install docker
 ```
 curl -fsSL https://get.docker.com -o install-docker.sh
 sh ./install-docker.sh
 systemctl enable --now docker
 ```
 
-5. Consider adding ssh-keys and disabling password based auth by adding `PasswordAuthentication no` to `/etc/ssh/ssh_config` 
+4. Consider adding ssh-keys and disabling password based auth by adding `PasswordAuthentication no` to `/etc/ssh/ssh_config` 
 
 ### Install
 
@@ -58,20 +53,17 @@ git clone https://github.com/metrafonic/Bobcat300-DebianMinimalDocker bobcat && 
 **Select the appropriate docker compose file for your device:**
 - **G285**: Use `docker-compose-G285.yml`
 - **G29X**: Use `docker-compose-G29X.yml`
+```
+cp docker-compose-G285.yml docker-compose.yml
+```
 
 Modify the `REGION` value in your selected docker compose file. The `REGION` can be one of the following values:  
 `US915 | EU868 | EU433 | CN470 | CN779 | AU915 | AS923 | KR920 | IN865`
 
 Start the pf once, so that it creates the region file. We must modify it.
 
-**For G285:**
 ```bash
-docker compose -f docker-compose-G285.yml up -d pktfwd && sleep 1 && docker compose -f docker-compose-G285.yml down
-```
-
-**For G29X:**
-```bash
-docker compose -f docker-compose-G29X.yml up -d pktfwd && sleep 1 && docker compose -f docker-compose-G29X.yml down
+docker compose up -d pktfwd && sleep 1 && docker compose down
 ```
 
 Edit `packet_forwarder/configs/global_conf.json` and replace the `spidev_path:` value:
@@ -93,24 +85,19 @@ Remove the line:
 
 Start again with your selected docker compose file:
 
-**For G285:**
 ```bash
-docker compose -f docker-compose-G285.yml up -d 
+docker compose up -d 
 ```
 
-**For G29X:**
-```bash
-docker compose -f docker-compose-G29X.yml up -d 
-```
 
 Check the logs (replace with your compose file):
 ```bash
-docker compose -f docker-compose-G285.yml logs -f --tail=1000
+docker compose logs -f --tail=1000
 ```
 
 Check miner animal name (replace with your compose file):
 ```bash
-docker compose -f docker-compose-G285.yml exec miner helium_gateway key info
+docker compose exec miner helium_gateway key info
 ```
 
 ## Troubleshooting
