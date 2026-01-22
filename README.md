@@ -28,45 +28,31 @@ ansible-playbook -i hosts.ini bobcat.yml
 ### Preparations
 1. Install the debian image provided by https://github.com/sicXnull/Bobcat300-Debian
 
-2. Remove the dashboard and additional packages like strongswan, nginx-common, php etc (to your liking)  
-```bash
-sh /var/dashboard/uninstall.sh
-systemctl disable timezone-config-check.timer server-detection.timer bobcat-watchdog.timer
-apt remove -y php* nginx* strongswan* openvpn*
-docker rm -f helium-miner portainer pktfwd
-apt -y autoremove
-```
-
-3. Reduce SD wear
+2. Reduce SD wear
 ```bash
 systemctl disable rsyslog
 echo "Storage=volatile" >> /etc/systemd/journald.conf
 ```
 
-4. Disable wifi chip (wifi chip is not functional on this firmware):
-```bash
-nmcli radio wifi off
-systemctl disable iwd wpa_supplicant
-```
-
-5. Ensure latest update: 
+3. Ensure latest update: 
 ```bash
 apt update && apt upgrade -y && reboot
 ```
 
-6. Reboot and install docker compose and chrony for time sync 
+4. Install docker
+```
+curl -fsSL https://get.docker.com -o install-docker.sh
+sh ./install-docker.sh
+systemctl enable --now docker
+```
+5. Install chrony for better NTP time sync
 ```bash
-apt -y install docker-compose chrony
+apt -y install chrony
 ```
 
 7. Check `chrony` ntp sync status: 
 ```bash
 chronyc tracking
-```
-
-8. Set root user password 
-```bash
-passwd
 ```
 
 9. Consider adding ssh-keys and disabling password based auth by adding `PasswordAuthentication no` to `/etc/ssh/ssh_config` 
