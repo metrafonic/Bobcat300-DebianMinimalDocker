@@ -4,7 +4,7 @@
   become: true
   vars:
     region: "EU868"  # Change to your desired region: US915 | EU868 | EU433 | CN470 | CN779 | AU915 | AS923 | KR920 | IN865
-    device_model: "285"    # Change to match your unit: 280 | 285 | 29x
+    device_model: "285"    # Change to match your unit: 280 | 285 | 29X
     repo_url: "https://github.com/metrafonic/Bobcat300-DebianMinimalDocker"
     project_dir: "/opt/bobcat"
 
@@ -57,12 +57,12 @@
 
   - name: Ensure REGION is set in docker-compose.yml
     replace:
-      path: "{{ project_dir }}/docker-compose-{{ device_model }}.yml"
+      path: "{{ project_dir }}/docker-compose-G{{ device_model }}.yml"
       regexp: 'REGION: .*'
       replace: "REGION: {{ region }}"
 
   - name: Start pktfwd once to create region file
-    shell: "docker compose -f docker-compose-{{ device_model }}.yml up -d pktfwd"
+    shell: "docker compose -f docker-compose-G{{ device_model }}.yml up -d pktfwd"
     args:
       chdir: "{{ project_dir }}"
     register: pktfwd_start
@@ -73,7 +73,7 @@
       seconds: 2
 
   - name: Stop pktfwd container if running
-    shell: "docker compose -f docker-compose-{{ device_model }}.yml down"
+    shell: "docker compose -f docker-compose-G{{ device_model }}.yml down"
     args:
       chdir: "{{ project_dir }}"
     register: pktfwd_stop
@@ -81,7 +81,7 @@
 
   - name: Set spidev path based on device model
     set_fact:
-      spidev_path: "{{ '/dev/spidev1.0' if device_model in ['280','285'] else '/dev/spidev5.0' }}"
+      spidev_path: "{{ '/dev/spidev1.0' if device_model in ['280', '285'] else '/dev/spidev5.0' }}"
 
   - name: Update spidev_path in global_conf.json
     replace:
@@ -96,7 +96,7 @@
       state: absent
 
   - name: Start all containers
-    shell: "docker compose -f docker-compose-{{ device_model }}.yml up -d"
+    shell: "docker compose -f docker-compose-G{{ device_model }}.yml up -d"
     args:
       chdir: "{{ project_dir }}"
     register: docker_start
@@ -104,14 +104,14 @@
 
   - name: Wait for miner container to be ready
     shell: |
-      until docker compose -f docker-compose-{{ device_model }}.yml ps | grep -q miner; do
+      until docker compose -f docker-compose-G{{ device_model }}.yml ps | grep -q miner; do
         sleep 1
       done
     args:
       chdir: "{{ project_dir }}"
 
   - name: Show last 1000 log lines from containers
-    shell: "docker compose -f docker-compose-{{ device_model }}.yml logs --tail=1000"
+    shell: "docker compose -f docker-compose-G{{ device_model }}.yml logs --tail=1000"
     args:
       chdir: "{{ project_dir }}"
     register: logs
@@ -123,7 +123,7 @@
 
 
   - name: Check miner animal name
-    shell: "docker compose -f docker-compose-{{ device_model }}.yml exec -T miner helium_gateway key info"
+    shell: "docker compose -f docker-compose-G{{ device_model }}.yml exec -T miner helium_gateway key info"
     args:
       chdir: "{{ project_dir }}"
     register: miner_info
